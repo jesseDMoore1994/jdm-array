@@ -237,8 +237,12 @@ jdm_array_status_t jdm_array_get_at(const jdm_array_t* arr, u8** elem, sz index)
         JDM_LOG_ERROR("Index out of bounds for array retrieval");
         return JDM_ARRAY_ERR_INVALID_INDEX;
     }
-
-    JDM_COPY_MEMORY(*elem, JDM_ARRAY_BUF_ADDR(arr, index), arr->element_size);
+    if(*elem == JDM_NULL) {
+        *elem = JDM_ARRAY_BUF_ADDR(arr, index);
+    }
+    else {
+        JDM_COPY_MEMORY(*elem, JDM_ARRAY_BUF_ADDR(arr, index), arr->element_size);
+    }
     return JDM_ARRAY_OK;
 }
 

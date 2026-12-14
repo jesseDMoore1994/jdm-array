@@ -900,44 +900,41 @@ static b8 test_array_pointer(void) {
   strcpy(str3, "test3");
   JDM_LOG_ERROR("str3 (%p)", str3);
 
-  jdm_array_add(arr, (u8*)&str1);
-  jdm_array_add(arr, (u8*)&str2);
-  jdm_array_add(arr, (u8*)&str3);
+  jdm_array_add(arr, (u8*)str1);
+  jdm_array_add(arr, (u8*)str2);
+  jdm_array_add(arr, (u8*)str3);
 
-  char** out = jdm_alloc(ctx.test_alloc, sizeof(char*));
-  *out = JDM_NULL;
+  char* out = JDM_NULL;
   jdm_array_get_at(arr, (u8**)&out, 0);
-  if(0 != strcmp(str1, *out)) {
+  if(0 != strcmp(str1, out)) {
     JDM_LOG_ERROR("pointer get at failed");
+    JDM_LOG_ERROR("str1: %p, out: %p", str1, out);
     JDM_LOG_ERROR("%s, %s", str1, out);
     jdm_free(ctx.test_alloc, str1);
     jdm_free(ctx.test_alloc, str2);
     jdm_free(ctx.test_alloc, str3);
-    jdm_free(ctx.test_alloc, out);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  *out = JDM_NULL;
+  out = JDM_NULL;
   jdm_array_get_at(arr, (u8**)&out, 1);
-  if(0 != strcmp(str2, *out)) {
+  if(0 != strcmp(str2, out)) {
     JDM_LOG_ERROR("pointer get at failed");
     JDM_LOG_ERROR("%s, %s", str2, out);
     jdm_free(ctx.test_alloc, str1);
     jdm_free(ctx.test_alloc, str2);
     jdm_free(ctx.test_alloc, str3);
-    jdm_free(ctx.test_alloc, out);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  *out = JDM_NULL;
+  out = JDM_NULL;
   jdm_array_get_at(arr, (u8**)&out, 2);
-  if(0 != strcmp(str3, *out)) {
+  if(0 != strcmp(str3, out)) {
     JDM_LOG_ERROR("pointer get at failed");
     JDM_LOG_ERROR("%s, %s", str3, out);
     jdm_free(ctx.test_alloc, str1);
     jdm_free(ctx.test_alloc, str2);
     jdm_free(ctx.test_alloc, str3);
-    jdm_free(ctx.test_alloc, out);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -945,7 +942,6 @@ static b8 test_array_pointer(void) {
   jdm_free(ctx.test_alloc, str1);
   jdm_free(ctx.test_alloc, str2);
   jdm_free(ctx.test_alloc, str3);
-  jdm_free(ctx.test_alloc, out);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
