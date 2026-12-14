@@ -41,6 +41,16 @@ void jdm_array_destroy(jdm_array_t* arr) {
     jdm_free(alloc, arr);
 }
 
+void jdm_array_destroy_all(jdm_array_t* arr, jdm_array_destroy_elem_func_t f) {
+    jdm_alloc_t* alloc = arr->alloc;
+    for (sz i = 0; i < arr->size; i++) {
+        u8* elem = JDM_ARRAY_BUF_ADDR(arr, i);
+        f(elem);
+    }
+    jdm_free(alloc, arr->mem);
+    jdm_free(alloc, arr);
+}
+
 void jdm_array_print(jdm_array_t* arr, sz elem_size, jdm_array_print_elem_func_t print_elem) {
     JDM_LOG_INFO("Array size: %zu, capacity: %zu", arr->size, arr->capacity);
     for (sz i = 0; i < arr->size; i++) {

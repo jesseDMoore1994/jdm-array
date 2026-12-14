@@ -30,9 +30,11 @@ typedef int (*jdm_array_compare_func_t)(const pointer a, const pointer b);
 typedef void (*jdm_array_map_func_t)(u8* elem);
 typedef void (*jdm_array_reduce_func_t)(u8* elem, pointer user_data);
 typedef b8 (*jdm_array_predicate_func_t)(const pointer elem);
+typedef void (*jdm_array_destroy_elem_func_t)(u8* elem);
 
 jdm_array_t* jdm_array_create(const jdm_array_config_t cfg);
 void jdm_array_destroy(jdm_array_t* arr);
+void jdm_array_destroy_all(jdm_array_t* arr, jdm_array_destroy_elem_func_t f);
 void jdm_array_print(jdm_array_t* arr, sz elem_size, jdm_array_print_elem_func_t print_elem);
 jdm_array_status_t jdm_array_add(jdm_array_t*arr, u8* elem);
 jdm_array_status_t jdm_array_add_at(jdm_array_t*arr, u8* elem, sz index);
