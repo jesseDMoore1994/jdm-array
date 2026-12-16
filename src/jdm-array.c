@@ -232,23 +232,23 @@ jdm_array_status_t jdm_array_remove_all(jdm_array_t* arr) {
     return JDM_ARRAY_OK;
 }
 
-jdm_array_status_t jdm_array_get_at(const jdm_array_t* arr, u8** elem, sz index) {
+jdm_array_status_t jdm_array_get_at(const jdm_array_t* arr, u8* out_elem, sz index) {
     if (index >= arr->size) {
         JDM_LOG_ERROR("Index out of bounds for array retrieval");
         return JDM_ARRAY_ERR_INVALID_INDEX;
     }
 
-    JDM_COPY_MEMORY(*elem, JDM_ARRAY_BUF_ADDR(arr, index), arr->element_size);
+    JDM_COPY_MEMORY(out_elem, JDM_ARRAY_BUF_ADDR(arr, index), arr->element_size);
     return JDM_ARRAY_OK;
 }
 
-jdm_array_status_t jdm_array_get_last(jdm_array_t* arr, u8** elem) {
+jdm_array_status_t jdm_array_get_last(jdm_array_t* arr, u8* out_elem) {
     if (arr->size == 0) {
         JDM_LOG_ERROR("Array is empty, cannot retrieve last element");
         return JDM_ARRAY_ERR_INVALID_INDEX;
     }
 
-    return jdm_array_get_at(arr, elem, arr->size - 1);
+    return jdm_array_get_at(arr, out_elem, arr->size - 1);
 }
 
 jdm_array_status_t jdm_array_peek(jdm_array_t* arr, u8** elem, sz index) {

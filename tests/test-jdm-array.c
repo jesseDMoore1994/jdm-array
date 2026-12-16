@@ -27,7 +27,7 @@ static test_ctx get_test_ctx(void){
   };
 }
 
-static test_ctx get_test_ctx_with_str(void){
+static test_ctx get_test_ctx_with_ptr(void){
   jdm_alloc_t* alloc = jdm_alloc_create(
     (jdm_alloc_config_t) {
       .type = JDM_ALLOC_SYSTEM
@@ -37,7 +37,7 @@ static test_ctx get_test_ctx_with_str(void){
     (jdm_array_config_t) {
       .alloc = alloc,
       .capacity = 1024,
-      .element_size = sizeof(char*),
+      .element_size = sizeof(void*),
       .exp_factor = 2,
     }
   );
@@ -107,23 +107,15 @@ static b8 test_array_ops(void) {
   }
 
   // verify that the elements were added correctly
-  int* elem = jdm_alloc(alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
-
-  s = jdm_array_get_at(arr, (u8**)&elem, 1);
+  int elem = 0;
+  s = jdm_array_get_at(arr, (u8*)&elem, 1);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to get element from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  if(*elem != 43) {
+  if(elem != 43) {
     JDM_LOG_ERROR("Element at index 1 is not 43");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -132,20 +124,17 @@ static b8 test_array_ops(void) {
   s = jdm_array_replace_at(arr, (u8*)&(int){99}, 1);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to replace element in array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 1);
+  s = jdm_array_get_at(arr, (u8*)&elem, 1);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to get element from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  if(*elem != 99) {
+  if(elem != 99) {
     JDM_LOG_ERROR("Element at index 1 is not 99 after replacement");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -154,34 +143,29 @@ static b8 test_array_ops(void) {
   s = jdm_array_swap_at(arr, 0, 2);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to swap elements in array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to get element from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  if(*elem != 44) {
+  if(elem != 44) {
     JDM_LOG_ERROR("Element at index 0 is not 44 after swap");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 2);
+  s = jdm_array_get_at(arr, (u8*)&elem, 2);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to get last element from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  if(*elem != 42) {
+  if(elem != 42) {
     JDM_LOG_ERROR("Last element is not 42 after swap");
-    JDM_LOG_ERROR("Last element is %d", *elem);
-    jdm_free(alloc, elem);
+    JDM_LOG_ERROR("Last element is %d", elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -190,20 +174,17 @@ static b8 test_array_ops(void) {
   s = jdm_array_remove_at(arr, 1, JDM_NULL);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to remove element from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 1);
+  s = jdm_array_get_at(arr, (u8*)&elem, 1);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to get element from array after removal");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  if(*elem != 42) {
+  if(elem != 42) {
     JDM_LOG_ERROR("Element at index 1 is not 42 after removal");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -212,20 +193,17 @@ static b8 test_array_ops(void) {
   s = jdm_array_remove(arr, (u8*)&(int){44});
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to remove element by value from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to get element from array after removal by value");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  if(*elem != 42) {
+  if(elem != 42) {
     JDM_LOG_ERROR("Element at index 0 is not 42 after removal by value");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -234,14 +212,12 @@ static b8 test_array_ops(void) {
   s = jdm_array_remove_last(arr, JDM_NULL);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to remove last element from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
   if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
     JDM_LOG_ERROR(" Expected error when getting element at index 0 after removing last element");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -252,33 +228,28 @@ static b8 test_array_ops(void) {
   jdm_array_add(arr, (u8*)&(int){3});
   if(jdm_array_size(arr) != 3) {
     JDM_LOG_ERROR("Expected array size to be 3 after adding 3 elements");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_remove_all(arr);
   if(s != JDM_ARRAY_OK) {
     JDM_LOG_ERROR("Failed to remove all elements from array");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
   if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
     JDM_LOG_ERROR("Expected error when getting element at index 0 after removing all elements");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   if(jdm_array_size(arr) != 0) {
     JDM_LOG_ERROR("Expected array size to be 0 after removing all elements");
-    jdm_free(alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   // tests passed. cleanup and return success
-  jdm_free(alloc, elem);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
@@ -333,41 +304,31 @@ static b8 test_array_subarray(void) {
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    jdm_array_destroy(subarr);
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
 
-  s = jdm_array_get_at(subarr, (u8**)&elem, 0);
-  if(s != JDM_ARRAY_OK || *elem != 1) {
+  int elem = 0;
+  s = jdm_array_get_at(subarr, (u8*)&elem, 0);
+  if(s != JDM_ARRAY_OK || elem != 1) {
     JDM_LOG_ERROR("Subarray element at index 0 is not 1");
-    jdm_free(ctx.test_alloc, elem);
     jdm_array_destroy(subarr);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(subarr, (u8**)&elem, 1);
-  if(s != JDM_ARRAY_OK || *elem != 2) {
+  s = jdm_array_get_at(subarr, (u8*)&elem, 1);
+  if(s != JDM_ARRAY_OK || elem != 2) {
     JDM_LOG_ERROR("Subarray element at index 1 is not 2");
-    jdm_free(ctx.test_alloc, elem);
     jdm_array_destroy(subarr);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   // should not be able to get element at index 2
-  s = jdm_array_get_at(subarr, (u8**)&elem, 2);
+  s = jdm_array_get_at(subarr, (u8*)&elem, 2);
   if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
     JDM_LOG_ERROR("Expected error when getting element at index 2 of subarray");
-    jdm_free(ctx.test_alloc, elem);
     jdm_array_destroy(subarr);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  jdm_free(ctx.test_alloc, elem);
   jdm_array_destroy(subarr);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
@@ -392,53 +353,32 @@ static b8 test_array_copy(void) {
     return JDM_FALSE;
   }
 
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    jdm_array_destroy(copy);
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
-  int* elem_copy = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    jdm_free(ctx.test_alloc, elem);
-    jdm_array_destroy(copy);
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
+  int elem = 0;
+  int elem_copy = 0;
 
   for(sz i = 0; i < jdm_array_size(arr); i++) {
-    s = jdm_array_get_at(copy, (u8**)&elem_copy, i);
+    s = jdm_array_get_at(copy, (u8*)&elem_copy, i);
     if(s != JDM_ARRAY_OK) {
       JDM_LOG_ERROR("Failed to get element at index %zu from copied array", i);
-      jdm_free(ctx.test_alloc, elem);
-      jdm_free(ctx.test_alloc, elem_copy);
       jdm_array_destroy(copy);
       destroy_test_ctx(ctx);
       return JDM_FALSE;
     }
-    s = jdm_array_get_at(arr, (u8**)&elem, i);
+    s = jdm_array_get_at(arr, (u8*)&elem, i);
     if(s != JDM_ARRAY_OK) {
       JDM_LOG_ERROR("Failed to get element at index %zu from original array", i);
-      jdm_free(ctx.test_alloc, elem);
-      jdm_free(ctx.test_alloc, elem_copy);
       jdm_array_destroy(copy);
       destroy_test_ctx(ctx);
       return JDM_FALSE;
     }
-    if(*elem_copy != *elem) {
+    if(elem_copy != elem) {
       JDM_LOG_ERROR("Element at index %zu in copied array does not match original", i);
-      jdm_free(ctx.test_alloc, elem);
-      jdm_free(ctx.test_alloc, elem_copy);
       jdm_array_destroy(copy);
       destroy_test_ctx(ctx);
       return JDM_FALSE;
     }
   }
 
-  jdm_free(ctx.test_alloc, elem);
-  jdm_free(ctx.test_alloc, elem_copy);
   jdm_array_destroy(copy);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
@@ -456,36 +396,26 @@ static b8 test_array_reverse(void) {
     return JDM_FALSE;
   }
 
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
-
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
-  if(s != JDM_ARRAY_OK || *elem != 3) {
+  int elem = 0;
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
+  if(s != JDM_ARRAY_OK || elem != 3) {
     JDM_LOG_ERROR("Element at index 0 is not 3 after reverse");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 1);
-  if(s != JDM_ARRAY_OK || *elem != 2) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 1);
+  if(s != JDM_ARRAY_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 1 is not 2 after reverse");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 2);
-  if(s != JDM_ARRAY_OK || *elem != 1) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 2);
+  if(s != JDM_ARRAY_OK || elem != 1) {
     JDM_LOG_ERROR("Element at index 2 is not 1 after reverse");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  jdm_free(ctx.test_alloc, elem);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
@@ -532,36 +462,27 @@ static b8 test_array_sort(void) {
     return JDM_FALSE;
   }
 
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
+  int elem = 0;
 
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
-  if(s != JDM_ARRAY_OK || *elem != 3) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
+  if(s != JDM_ARRAY_OK || elem != 3) {
     JDM_LOG_ERROR("Element at index 0 is not 3 after sort");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 1);
-  if(s != JDM_ARRAY_OK || *elem != 2) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 1);
+  if(s != JDM_ARRAY_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 1 is not 2 after sort");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 2);
-  if(s != JDM_ARRAY_OK || *elem != 1) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 2);
+  if(s != JDM_ARRAY_OK || elem != 1) {
     JDM_LOG_ERROR("Element at index 2 is not 1 after sort");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  jdm_free(ctx.test_alloc, elem);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
@@ -584,36 +505,27 @@ static b8 test_array_map(void) {
     return JDM_FALSE;
   }
 
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
+  int elem = 0;
 
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
-  if(s != JDM_ARRAY_OK || *elem != 2) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
+  if(s != JDM_ARRAY_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 0 is not 2 after map");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 1);
-  if(s != JDM_ARRAY_OK || *elem != 4) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 1);
+  if(s != JDM_ARRAY_OK || elem != 4) {
     JDM_LOG_ERROR("Element at index 1 is not 4 after map");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  s = jdm_array_get_at(arr, (u8**)&elem, 2);
-  if(s != JDM_ARRAY_OK || *elem != 6) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 2);
+  if(s != JDM_ARRAY_OK || elem != 6) {
     JDM_LOG_ERROR("Element at index 2 is not 6 after map");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  jdm_free(ctx.test_alloc, elem);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
@@ -671,22 +583,15 @@ static b8 test_array_filter_mutable(void) {
     return JDM_FALSE;
   }
 
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
+  int elem = 0;
 
-  s = jdm_array_get_at(arr, (u8**)&elem, 0);
-  if(s != JDM_ARRAY_OK || *elem != 2) {
+  s = jdm_array_get_at(arr, (u8*)&elem, 0);
+  if(s != JDM_ARRAY_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 0 is not 2 after filter");
-    jdm_free(ctx.test_alloc, elem);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  jdm_free(ctx.test_alloc, elem);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
@@ -712,24 +617,16 @@ static b8 test_array_filter(void) {
     return JDM_FALSE;
   }
 
-  int* elem = jdm_alloc(ctx.test_alloc, sizeof(int));
-  if(elem == JDM_NULL) {
-    JDM_LOG_ERROR("Failed to allocate memory for element");
-    jdm_array_destroy(filtered_arr);
-    destroy_test_ctx(ctx);
-    return JDM_FALSE;
-  }
+  int elem = 0;
 
-  s = jdm_array_get_at(filtered_arr, (u8**)&elem, 0);
-  if(s != JDM_ARRAY_OK || *elem != 2) {
+  s = jdm_array_get_at(filtered_arr, (u8*)&elem, 0);
+  if(s != JDM_ARRAY_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 0 in filtered array is not 2 after filter");
-    jdm_free(ctx.test_alloc, elem);
     jdm_array_destroy(filtered_arr);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  jdm_free(ctx.test_alloc, elem);
   jdm_array_destroy(filtered_arr);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
@@ -885,13 +782,13 @@ static b8 test_array_zip_iterator(void) {
 }
 
 static b8 test_array_pointer(void) {
-  test_ctx ctx = get_test_ctx_with_str();
+  test_ctx ctx = get_test_ctx_with_ptr();
   jdm_array_t* arr = ctx.test_arr;
   int* elem = NULL;
   jdm_array_status_t s;
 
-  char* str1 = jdm_calloc(ctx.test_alloc, 6, sizeof(char));
-  strcpy(str1, "test1");
+  char* str1 = jdm_calloc(ctx.test_alloc, 14, sizeof(char));
+  strcpy(str1, "test121111111");
   JDM_LOG_ERROR("str1 (%p)", str1);
   char* str2 = jdm_calloc(ctx.test_alloc, 6, sizeof(char));
   strcpy(str2, "test2");
@@ -904,40 +801,37 @@ static b8 test_array_pointer(void) {
   jdm_array_add(arr, (u8*)&str2);
   jdm_array_add(arr, (u8*)&str3);
 
-  char** out = jdm_alloc(ctx.test_alloc, sizeof(char*));
-  *out = JDM_NULL;
-  jdm_array_get_at(arr, (u8**)&out, 0);
-  if(0 != strcmp(str1, *out)) {
+  char* out = JDM_NULL;
+  jdm_array_get_at(arr, (u8*)&out, 0);
+  JDM_LOG_INFO("out (%p): %s", out, out);
+  if(0 != strcmp(str1, out)) {
     JDM_LOG_ERROR("pointer get at failed");
     JDM_LOG_ERROR("%s, %s", str1, out);
     jdm_free(ctx.test_alloc, str1);
     jdm_free(ctx.test_alloc, str2);
     jdm_free(ctx.test_alloc, str3);
-    jdm_free(ctx.test_alloc, out);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  *out = JDM_NULL;
-  jdm_array_get_at(arr, (u8**)&out, 1);
-  if(0 != strcmp(str2, *out)) {
+  jdm_array_get_at(arr, (u8*)&out, 1);
+  JDM_LOG_INFO("out (%p): %s", out, out);
+  if(0 != strcmp(str2, out)) {
     JDM_LOG_ERROR("pointer get at failed");
     JDM_LOG_ERROR("%s, %s", str2, out);
     jdm_free(ctx.test_alloc, str1);
     jdm_free(ctx.test_alloc, str2);
     jdm_free(ctx.test_alloc, str3);
-    jdm_free(ctx.test_alloc, out);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
-  *out = JDM_NULL;
-  jdm_array_get_at(arr, (u8**)&out, 2);
-  if(0 != strcmp(str3, *out)) {
+  jdm_array_get_at(arr, (u8*)&out, 2);
+  JDM_LOG_INFO("out (%p): %s", out, out);
+  if(0 != strcmp(str3, out)) {
     JDM_LOG_ERROR("pointer get at failed");
     JDM_LOG_ERROR("%s, %s", str3, out);
     jdm_free(ctx.test_alloc, str1);
     jdm_free(ctx.test_alloc, str2);
     jdm_free(ctx.test_alloc, str3);
-    jdm_free(ctx.test_alloc, out);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -945,7 +839,6 @@ static b8 test_array_pointer(void) {
   jdm_free(ctx.test_alloc, str1);
   jdm_free(ctx.test_alloc, str2);
   jdm_free(ctx.test_alloc, str3);
-  jdm_free(ctx.test_alloc, out);
   destroy_test_ctx(ctx);
   return JDM_TRUE;
 }
