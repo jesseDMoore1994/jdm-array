@@ -111,8 +111,8 @@ jdm_status_t jdm_array_add(jdm_array_t *arr, const u8 *elem) {
 }
 
 jdm_status_t jdm_array_add_at(jdm_array_t *arr, const u8 *elem,
-                              const sz index) {
-  if (index > arr->size) {
+                              const sz idx) {
+  if (idx > arr->size) {
     JDM_LOG_ERROR("Index out of bounds for array insertion");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
@@ -126,32 +126,32 @@ jdm_status_t jdm_array_add_at(jdm_array_t *arr, const u8 *elem,
   }
 
   // Shift elements to the right
-  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, index + 1),
-                  JDM_ARRAY_BUF_ADDR(arr, index),
-                  (arr->size - index) * arr->element_size);
+  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, idx + 1),
+                  JDM_ARRAY_BUF_ADDR(arr, idx),
+                  (arr->size - idx) * arr->element_size);
 
   // Copy new element into position
-  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, index), elem, arr->element_size);
+  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, idx), elem, arr->element_size);
 
   arr->size++;
   return JDM_OK;
 }
 
 jdm_status_t jdm_array_replace_at(jdm_array_t *arr, const u8 *elem,
-                                  const sz index) {
-  if (index >= arr->size) {
+                                  const sz idx) {
+  if (idx >= arr->size) {
     JDM_LOG_ERROR("Index out of bounds for array replacement");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
 
-  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, index), elem, arr->element_size);
+  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, idx), elem, arr->element_size);
 
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_swap_at(jdm_array_t *arr, const sz index1,
-                               const sz index2) {
-  if (index1 >= arr->size || index2 >= arr->size) {
+jdm_status_t jdm_array_swap_at(jdm_array_t *arr, const sz idx1,
+                               const sz idx2) {
+  if (idx1 >= arr->size || idx2 >= arr->size) {
     JDM_LOG_ERROR("Index out of bounds for array swap");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
@@ -162,41 +162,41 @@ jdm_status_t jdm_array_swap_at(jdm_array_t *arr, const sz index1,
     return JDM_ARRAY_ERR_ALLOC;
   }
 
-  JDM_COPY_MEMORY(temp, JDM_ARRAY_BUF_ADDR(arr, index1), arr->element_size);
-  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, index1),
-                  JDM_ARRAY_BUF_ADDR(arr, index2), arr->element_size);
-  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, index2), temp, arr->element_size);
+  JDM_COPY_MEMORY(temp, JDM_ARRAY_BUF_ADDR(arr, idx1), arr->element_size);
+  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, idx1),
+                  JDM_ARRAY_BUF_ADDR(arr, idx2), arr->element_size);
+  JDM_COPY_MEMORY(JDM_ARRAY_BUF_ADDR(arr, idx2), temp, arr->element_size);
 
   jdm_free(arr->alloc, temp);
   return JDM_OK;
 }
 
 jdm_status_t jdm_array_remove(jdm_array_t *arr, const u8 *elem) {
-  sz index;
-  jdm_status_t s = jdm_array_index_of(arr, elem, &index);
+  sz idx;
+  jdm_status_t s = jdm_array_index_of(arr, elem, &idx);
   if (s != JDM_OK) {
     JDM_LOG_ERROR("Element not found in array for removal");
     return s;
   }
-  return jdm_array_remove_at(arr, index, JDM_NULL);
+  return jdm_array_remove_at(arr, idx, JDM_NULL);
 }
 
-jdm_status_t jdm_array_remove_at(jdm_array_t *arr, const sz index,
+jdm_status_t jdm_array_remove_at(jdm_array_t *arr, const sz idx,
                                  u8 *out_elem) {
-  if (index >= arr->size) {
+  if (idx >= arr->size) {
     JDM_LOG_ERROR("Index out of bounds for array removal");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
 
   if (out_elem) {
-    JDM_COPY_MEMORY(out_elem, JDM_ARRAY_BUF_ADDR(arr, index),
+    JDM_COPY_MEMORY(out_elem, JDM_ARRAY_BUF_ADDR(arr, idx),
                     arr->element_size);
   }
 
   // Shift elements to the left
-  JDM_MOVE_MEMORY(JDM_ARRAY_BUF_ADDR(arr, index),
-                  JDM_ARRAY_BUF_ADDR(arr, index + 1),
-                  (arr->size - index - 1) * arr->element_size);
+  JDM_MOVE_MEMORY(JDM_ARRAY_BUF_ADDR(arr, idx),
+                  JDM_ARRAY_BUF_ADDR(arr, idx + 1),
+                  (arr->size - idx - 1) * arr->element_size);
 
   arr->size--;
   return JDM_OK;
@@ -222,14 +222,14 @@ jdm_status_t jdm_array_remove_all(jdm_array_t *arr) {
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_get_at(const jdm_array_t *arr, const sz index,
+jdm_status_t jdm_array_get_at(const jdm_array_t *arr, const sz idx,
                               u8 *out_elem) {
-  if (index >= arr->size) {
+  if (idx >= arr->size) {
     JDM_LOG_ERROR("Index out of bounds for array retrieval");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
 
-  JDM_COPY_MEMORY(out_elem, JDM_ARRAY_BUF_ADDR(arr, index), arr->element_size);
+  JDM_COPY_MEMORY(out_elem, JDM_ARRAY_BUF_ADDR(arr, idx), arr->element_size);
   return JDM_OK;
 }
 
@@ -242,22 +242,22 @@ jdm_status_t jdm_array_get_last(const jdm_array_t *arr, u8 *out_elem) {
   return jdm_array_get_at(arr, arr->size - 1, out_elem);
 }
 
-jdm_status_t jdm_array_peek(const jdm_array_t *arr, const sz index,
+jdm_status_t jdm_array_peek(const jdm_array_t *arr, const sz idx,
                             u8 **out_elem) {
-  if (index >= arr->size) {
+  if (idx >= arr->size) {
     JDM_LOG_ERROR("Index out of bounds for array peek");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
 
-  *out_elem = JDM_ARRAY_BUF_ADDR(arr, index);
+  *out_elem = JDM_ARRAY_BUF_ADDR(arr, idx);
   return JDM_OK;
 }
 
 jdm_status_t jdm_array_index_of(const jdm_array_t *arr, const u8 *elem,
-                                sz *out_index) {
+                                sz *out_idx) {
   for (sz i = 0; i < arr->size; i++) {
     if (memcmp(JDM_ARRAY_BUF_ADDR(arr, i), elem, arr->element_size) == 0) {
-      *out_index = i;
+      *out_idx = i;
       return JDM_OK;
     }
   }
@@ -265,16 +265,16 @@ jdm_status_t jdm_array_index_of(const jdm_array_t *arr, const u8 *elem,
   return JDM_ARRAY_ERR_NOT_FOUND;
 }
 
-jdm_status_t jdm_array_subarray(const jdm_array_t *arr, const sz start_index,
-                                const sz end_index,
+jdm_status_t jdm_array_subarray(const jdm_array_t *arr, const sz start_idx,
+                                const sz end_idx,
                                 jdm_array_t **out_subarray) {
-  if (start_index >= arr->size || end_index > arr->size ||
-      start_index >= end_index) {
+  if (start_idx >= arr->size || end_idx > arr->size ||
+      start_idx >= end_idx) {
     JDM_LOG_ERROR("Invalid indices for subarray creation");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
 
-  sz subarray_size = end_index - start_index;
+  sz subarray_size = end_idx - start_idx;
   jdm_array_config_t cfg = {.alloc = arr->alloc,
                             .capacity = subarray_size,
                             .element_size = arr->element_size,
@@ -287,7 +287,7 @@ jdm_status_t jdm_array_subarray(const jdm_array_t *arr, const sz start_index,
   }
 
   for (sz i = 0; i < subarray_size; i++) {
-    jdm_array_add(subarr, JDM_ARRAY_BUF_ADDR(arr, start_index + i));
+    jdm_array_add(subarr, JDM_ARRAY_BUF_ADDR(arr, start_idx + i));
   }
 
   *out_subarray = subarr;
@@ -421,174 +421,174 @@ sz jdm_array_size(const jdm_array_t *arr) { return arr->size; }
 
 sz jdm_array_capacity(const jdm_array_t *arr) { return arr->capacity; }
 
-jdm_array_iterator_t jdm_array_iterator_create(jdm_array_t *arr) {
-  return (jdm_array_iterator_t){
-      .arr = arr, .current_index = 0, .last_removed = JDM_FALSE};
+jdm_array_iter_t jdm_array_iter_create(jdm_array_t *arr) {
+  return (jdm_array_iter_t){
+      .arr = arr, .current_idx = 0, .last_removed = JDM_FALSE};
 }
 
-jdm_status_t jdm_array_iterator_next(jdm_array_iterator_t *it, u8 **elem) {
-  if (it->current_index >= it->arr->size) {
+jdm_status_t jdm_array_iter_next(jdm_array_iter_t *it, u8 **elem) {
+  if (it->current_idx >= it->arr->size) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  *elem = JDM_ARRAY_BUF_ADDR(it->arr, it->current_index);
-  it->current_index++;
+  *elem = JDM_ARRAY_BUF_ADDR(it->arr, it->current_idx);
+  it->current_idx++;
   it->last_removed = JDM_FALSE;
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_iterator_remove(jdm_array_iterator_t *it, u8 *out_elem) {
+jdm_status_t jdm_array_iter_remove(jdm_array_iter_t *it, u8 *out_elem) {
   if (it->last_removed) {
     JDM_LOG_ERROR("Cannot remove the same element twice in a row");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  if (it->current_index == 0) {
-    JDM_LOG_ERROR("No element to remove, iterator is at the beginning");
+  if (it->current_idx == 0) {
+    JDM_LOG_ERROR("No element to remove, iter is at the beginning");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  sz index_to_remove = it->current_index - 1;
-  jdm_status_t s = jdm_array_remove_at(it->arr, index_to_remove, out_elem);
+  sz idx_to_remove = it->current_idx - 1;
+  jdm_status_t s = jdm_array_remove_at(it->arr, idx_to_remove, out_elem);
   if (s != JDM_OK) {
     return s;
   }
-  it->current_index--; // Adjust current index after removal
+  it->current_idx--; // Adjust current idx after removal
   it->last_removed = JDM_TRUE;
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_iterator_add(jdm_array_iterator_t *it, u8 *elem) {
-  jdm_status_t s = jdm_array_add_at(it->arr, elem, it->current_index);
+jdm_status_t jdm_array_iter_add(jdm_array_iter_t *it, u8 *elem) {
+  jdm_status_t s = jdm_array_add_at(it->arr, elem, it->current_idx);
   if (s != JDM_OK) {
     return s;
   }
-  it->current_index++; // Move past the newly added element
+  it->current_idx++; // Move past the newly added element
   it->last_removed = JDM_FALSE;
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_iterator_replace(jdm_array_iterator_t *it, u8 *elem) {
-  if (it->current_index == 0) {
-    JDM_LOG_ERROR("No element to replace, iterator is at the beginning");
+jdm_status_t jdm_array_iter_replace(jdm_array_iter_t *it, u8 *elem) {
+  if (it->current_idx == 0) {
+    JDM_LOG_ERROR("No element to replace, iter is at the beginning");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  sz index_to_replace = it->current_index - 1;
-  return jdm_array_replace_at(it->arr, elem, index_to_replace);
+  sz idx_to_replace = it->current_idx - 1;
+  return jdm_array_replace_at(it->arr, elem, idx_to_replace);
 }
 
-jdm_status_t jdm_array_iterator_peek(jdm_array_iterator_t *it, u8 **out_elem) {
-  if (it->current_index == 0) {
-    JDM_LOG_ERROR("No element to peek, iterator is at the beginning");
+jdm_status_t jdm_array_iter_peek(jdm_array_iter_t *it, u8 **out_elem) {
+  if (it->current_idx == 0) {
+    JDM_LOG_ERROR("No element to peek, iter is at the beginning");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  sz index_to_peek = it->current_index - 1;
-  return jdm_array_peek(it->arr, index_to_peek, out_elem);
+  sz idx_to_peek = it->current_idx - 1;
+  return jdm_array_peek(it->arr, idx_to_peek, out_elem);
 }
 
-jdm_status_t jdm_array_iterator_reset(jdm_array_iterator_t *it) {
-  it->current_index = 0;
+jdm_status_t jdm_array_iter_reset(jdm_array_iter_t *it) {
+  it->current_idx = 0;
   it->last_removed = JDM_FALSE;
   return JDM_OK;
 }
 
-sz jdm_array_iterator_index(const jdm_array_iterator_t *it) {
-  if (it->current_index == 0) {
+sz jdm_array_iter_index(const jdm_array_iter_t *it) {
+  if (it->current_idx == 0) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  return it->current_index - 1;
+  return it->current_idx - 1;
 }
 
-jdm_array_zip_iterator_t jdm_array_zip_iterator_create(jdm_array_t *arr1,
+jdm_array_zip_iter_t jdm_array_zip_iter_create(jdm_array_t *arr1,
                                                        jdm_array_t *arr2) {
-  return (jdm_array_zip_iterator_t){.arr1 = arr1,
+  return (jdm_array_zip_iter_t){.arr1 = arr1,
                                     .arr2 = arr2,
-                                    .current_index = 0,
+                                    .current_idx = 0,
                                     .last_removed = JDM_FALSE};
 }
 
-jdm_status_t jdm_array_zip_iterator_next(jdm_array_zip_iterator_t *it,
+jdm_status_t jdm_array_zip_iter_next(jdm_array_zip_iter_t *it,
                                          u8 **elem1, u8 **elem2) {
-  if (it->current_index >= it->arr1->size ||
-      it->current_index >= it->arr2->size) {
+  if (it->current_idx >= it->arr1->size ||
+      it->current_idx >= it->arr2->size) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  *elem1 = JDM_ARRAY_BUF_ADDR(it->arr1, it->current_index);
-  *elem2 = JDM_ARRAY_BUF_ADDR(it->arr2, it->current_index);
-  it->current_index++;
+  *elem1 = JDM_ARRAY_BUF_ADDR(it->arr1, it->current_idx);
+  *elem2 = JDM_ARRAY_BUF_ADDR(it->arr2, it->current_idx);
+  it->current_idx++;
   it->last_removed = JDM_FALSE;
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_zip_iterator_remove(jdm_array_zip_iterator_t *it,
+jdm_status_t jdm_array_zip_iter_remove(jdm_array_zip_iter_t *it,
                                            u8 *out_elem1, u8 *out_elem2) {
   if (it->last_removed) {
     JDM_LOG_ERROR("Cannot remove the same element twice in a row");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  if (it->current_index == 0) {
-    JDM_LOG_ERROR("No element to remove, iterator is at the beginning");
+  if (it->current_idx == 0) {
+    JDM_LOG_ERROR("No element to remove, iter is at the beginning");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  sz index_to_remove = it->current_index - 1;
-  jdm_status_t s1 = jdm_array_remove_at(it->arr1, index_to_remove, out_elem1);
-  jdm_status_t s2 = jdm_array_remove_at(it->arr2, index_to_remove, out_elem2);
+  sz idx_to_remove = it->current_idx - 1;
+  jdm_status_t s1 = jdm_array_remove_at(it->arr1, idx_to_remove, out_elem1);
+  jdm_status_t s2 = jdm_array_remove_at(it->arr2, idx_to_remove, out_elem2);
   if (s1 != JDM_OK || s2 != JDM_OK) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  it->current_index--; // Adjust current index after removal
+  it->current_idx--; // Adjust current idx after removal
   it->last_removed = JDM_TRUE;
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_zip_iterator_add(jdm_array_zip_iterator_t *it, u8 *elem1,
+jdm_status_t jdm_array_zip_iter_add(jdm_array_zip_iter_t *it, u8 *elem1,
                                         u8 *elem2) {
-  jdm_status_t s1 = jdm_array_add_at(it->arr1, elem1, it->current_index);
-  jdm_status_t s2 = jdm_array_add_at(it->arr2, elem2, it->current_index);
+  jdm_status_t s1 = jdm_array_add_at(it->arr1, elem1, it->current_idx);
+  jdm_status_t s2 = jdm_array_add_at(it->arr2, elem2, it->current_idx);
   if (s1 != JDM_OK || s2 != JDM_OK) {
     return JDM_ARRAY_ERR_ALLOC;
   }
-  it->current_index++; // Move past the newly added elements
+  it->current_idx++; // Move past the newly added elements
   it->last_removed = JDM_FALSE;
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_zip_iterator_replace(jdm_array_zip_iterator_t *it,
+jdm_status_t jdm_array_zip_iter_replace(jdm_array_zip_iter_t *it,
                                             u8 *elem1, u8 *elem2) {
-  if (it->current_index == 0) {
-    JDM_LOG_ERROR("No element to replace, iterator is at the beginning");
+  if (it->current_idx == 0) {
+    JDM_LOG_ERROR("No element to replace, iter is at the beginning");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  sz index_to_replace = it->current_index - 1;
-  jdm_status_t s1 = jdm_array_replace_at(it->arr1, elem1, index_to_replace);
-  jdm_status_t s2 = jdm_array_replace_at(it->arr2, elem2, index_to_replace);
+  sz idx_to_replace = it->current_idx - 1;
+  jdm_status_t s1 = jdm_array_replace_at(it->arr1, elem1, idx_to_replace);
+  jdm_status_t s2 = jdm_array_replace_at(it->arr2, elem2, idx_to_replace);
   if (s1 != JDM_OK || s2 != JDM_OK) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_zip_iterator_peek(jdm_array_zip_iterator_t *it,
+jdm_status_t jdm_array_zip_iter_peek(jdm_array_zip_iter_t *it,
                                          u8 **out_elem1, u8 **out_elem2) {
-  if (it->current_index == 0) {
-    JDM_LOG_ERROR("No element to peek, iterator is at the beginning");
+  if (it->current_idx == 0) {
+    JDM_LOG_ERROR("No element to peek, iter is at the beginning");
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  sz index_to_peek = it->current_index - 1;
-  jdm_status_t s1 = jdm_array_peek(it->arr1, index_to_peek, out_elem1);
-  jdm_status_t s2 = jdm_array_peek(it->arr2, index_to_peek, out_elem2);
+  sz idx_to_peek = it->current_idx - 1;
+  jdm_status_t s1 = jdm_array_peek(it->arr1, idx_to_peek, out_elem1);
+  jdm_status_t s2 = jdm_array_peek(it->arr2, idx_to_peek, out_elem2);
   if (s1 != JDM_OK || s2 != JDM_OK) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
   return JDM_OK;
 }
 
-jdm_status_t jdm_array_zip_iterator_reset(jdm_array_zip_iterator_t *it) {
-  it->current_index = 0;
+jdm_status_t jdm_array_zip_iter_reset(jdm_array_zip_iter_t *it) {
+  it->current_idx = 0;
   it->last_removed = JDM_FALSE;
   return JDM_OK;
 }
 
-sz jdm_array_zip_iterator_index(const jdm_array_zip_iterator_t *it) {
-  if (it->current_index == 0) {
+sz jdm_array_zip_iter_index(const jdm_array_zip_iter_t *it) {
+  if (it->current_idx == 0) {
     return JDM_ARRAY_ERR_INVALID_IDX;
   }
-  return it->current_index - 1;
+  return it->current_idx - 1;
 }

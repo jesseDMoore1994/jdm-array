@@ -629,18 +629,18 @@ static b8 test_array_copy_filter(void) {
   return JDM_TRUE;
 }
 
-static b8 test_array_iterator(void) {
+static b8 test_array_iter(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t *arr = ctx.test_arr;
-  jdm_array_iterator_t it = jdm_array_iterator_create(arr);
+  jdm_array_iter_t it = jdm_array_iter_create(arr);
   u8 *elem = NULL;
   sz index = 0;
 
-  // test that the iterator iterates over all elements in order
-  while (jdm_array_iterator_next(&it, &elem) == JDM_OK) {
+  // test that the iter iterates over all elements in order
+  while (jdm_array_iter_next(&it, &elem) == JDM_OK) {
     int *int_elem = (int *)elem;
     if (*int_elem != (int)(index + 1)) {
-      JDM_LOG_ERROR("Iterator element at index %zu is not %d", index,
+      JDM_LOG_ERROR("iter element at index %zu is not %d", index,
                     (int)(index + 1));
       destroy_test_ctx(ctx);
       return JDM_FALSE;
@@ -649,23 +649,23 @@ static b8 test_array_iterator(void) {
   }
 
   if (index != jdm_array_size(arr)) {
-    JDM_LOG_ERROR("Iterator did not iterate over all elements");
+    JDM_LOG_ERROR("iter did not iterate over all elements");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   // Test that after reset, we can iterate again
-  if (jdm_array_iterator_reset(&it) != JDM_OK) {
-    JDM_LOG_ERROR("Failed to reset iterator");
+  if (jdm_array_iter_reset(&it) != JDM_OK) {
+    JDM_LOG_ERROR("Failed to reset iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   index = 0;
-  while (jdm_array_iterator_next(&it, &elem) == JDM_OK) {
+  while (jdm_array_iter_next(&it, &elem) == JDM_OK) {
     int *int_elem = (int *)elem;
     if (*int_elem != (int)(index + 1)) {
-      JDM_LOG_ERROR("Iterator element at index %zu after reset is not %d",
+      JDM_LOG_ERROR("iter element at index %zu after reset is not %d",
                     index, (int)(index + 1));
       destroy_test_ctx(ctx);
       return JDM_FALSE;
@@ -673,70 +673,70 @@ static b8 test_array_iterator(void) {
     index++;
   }
 
-  // Test that removing an element via iterator works
-  if (jdm_array_iterator_reset(&it) != JDM_OK) {
-    JDM_LOG_ERROR("Failed to reset iterator for removal test");
+  // Test that removing an element via iter works
+  if (jdm_array_iter_reset(&it) != JDM_OK) {
+    JDM_LOG_ERROR("Failed to reset iter for removal test");
   }
 
-  if (jdm_array_iterator_next(&it, &elem) != JDM_OK) {
+  if (jdm_array_iter_next(&it, &elem) != JDM_OK) {
     JDM_LOG_ERROR("Failed to get first element for removal test");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  if (jdm_array_iterator_remove(&it, JDM_NULL) != JDM_OK) {
-    JDM_LOG_ERROR("Failed to remove first element via iterator");
+  if (jdm_array_iter_remove(&it, JDM_NULL) != JDM_OK) {
+    JDM_LOG_ERROR("Failed to remove first element via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   if (jdm_array_size(arr) != 2) {
-    JDM_LOG_ERROR("Array size is not 2 after removing an element via iterator");
+    JDM_LOG_ERROR("Array size is not 2 after removing an element via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  // Test that you can replace an element via iterator
-  if (jdm_array_iterator_reset(&it) != JDM_OK) {
-    JDM_LOG_ERROR("Failed to reset iterator for replacement test");
+  // Test that you can replace an element via iter
+  if (jdm_array_iter_reset(&it) != JDM_OK) {
+    JDM_LOG_ERROR("Failed to reset iter for replacement test");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  if (jdm_array_iterator_next(&it, &elem) != JDM_OK) {
+  if (jdm_array_iter_next(&it, &elem) != JDM_OK) {
     JDM_LOG_ERROR("Failed to get first element for replacement test");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  if (jdm_array_iterator_replace(&it, (u8 *)&(int){99}) != JDM_OK) {
-    JDM_LOG_ERROR("Failed to replace first element via iterator");
+  if (jdm_array_iter_replace(&it, (u8 *)&(int){99}) != JDM_OK) {
+    JDM_LOG_ERROR("Failed to replace first element via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   int *int_elem = NULL;
   if (jdm_array_peek(arr, 0, (u8 **)&int_elem) != JDM_OK || *int_elem != 99) {
-    JDM_LOG_ERROR("First element is not 99 after replacement via iterator");
+    JDM_LOG_ERROR("First element is not 99 after replacement via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  // Test that you can add an element via iterator
-  if (jdm_array_iterator_add(&it, (u8 *)&(int){100}) != JDM_OK) {
-    JDM_LOG_ERROR("Failed to add element via iterator");
+  // Test that you can add an element via iter
+  if (jdm_array_iter_add(&it, (u8 *)&(int){100}) != JDM_OK) {
+    JDM_LOG_ERROR("Failed to add element via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   if (jdm_array_size(arr) != 3) {
-    JDM_LOG_ERROR("Array size is not 3 after adding an element via iterator");
+    JDM_LOG_ERROR("Array size is not 3 after adding an element via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   if (jdm_array_peek(arr, 1, (u8 **)&int_elem) != JDM_OK || *int_elem != 100) {
-    JDM_LOG_ERROR("Element at index 1 is not 100 after adding via iterator");
+    JDM_LOG_ERROR("Element at index 1 is not 100 after adding via iter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
@@ -745,22 +745,22 @@ static b8 test_array_iterator(void) {
   return JDM_TRUE;
 }
 
-static b8 test_array_zip_iterator(void) {
+static b8 test_array_zip_iter(void) {
   test_ctx ctx1 = get_populated_test_ctx();
   test_ctx ctx2 = get_populated_test_ctx();
   jdm_array_t *arr1 = ctx1.test_arr;
   jdm_array_t *arr2 = ctx2.test_arr;
 
-  jdm_array_zip_iterator_t zip_it = jdm_array_zip_iterator_create(arr1, arr2);
+  jdm_array_zip_iter_t zip_it = jdm_array_zip_iter_create(arr1, arr2);
   u8 *elem1 = NULL;
   u8 *elem2 = NULL;
   sz index = 0;
 
-  while (jdm_array_zip_iterator_next(&zip_it, &elem1, &elem2) == JDM_OK) {
+  while (jdm_array_zip_iter_next(&zip_it, &elem1, &elem2) == JDM_OK) {
     int *int_elem1 = (int *)elem1;
     int *int_elem2 = (int *)elem2;
     if (*int_elem1 != (int)(index + 1) || *int_elem2 != (int)(index + 1)) {
-      JDM_LOG_ERROR("Zip iterator elements at index %zu are not equal to %d",
+      JDM_LOG_ERROR("Zip iter elements at index %zu are not equal to %d",
                     index, (int)(index + 1));
       destroy_test_ctx(ctx1);
       destroy_test_ctx(ctx2);
@@ -770,7 +770,7 @@ static b8 test_array_zip_iterator(void) {
   }
 
   if (index != jdm_array_size(arr1) || index != jdm_array_size(arr2)) {
-    JDM_LOG_ERROR("Zip iterator did not iterate over all elements");
+    JDM_LOG_ERROR("Zip iter did not iterate over all elements");
     destroy_test_ctx(ctx1);
     destroy_test_ctx(ctx2);
     return JDM_FALSE;
@@ -911,15 +911,15 @@ int main() {
     return 1;
   }
 
-  JDM_LOG_NOTICE("Starting array iterator test");
-  if (test_array_iterator() == JDM_FALSE) {
-    JDM_LOG_ERROR("Array iterator test failed");
+  JDM_LOG_NOTICE("Starting array iter test");
+  if (test_array_iter() == JDM_FALSE) {
+    JDM_LOG_ERROR("Array iter test failed");
     return 1;
   }
 
-  JDM_LOG_NOTICE("Starting array zip iterator test");
-  if (test_array_zip_iterator() == JDM_FALSE) {
-    JDM_LOG_ERROR("Array zip iterator test failed");
+  JDM_LOG_NOTICE("Starting array zip iter test");
+  if (test_array_zip_iter() == JDM_FALSE) {
+    JDM_LOG_ERROR("Array zip iter test failed");
     return 1;
   }
 
