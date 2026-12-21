@@ -43,11 +43,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1797820059,
-        "narHash": "sha256-1Hq7o7jzNbDjX9gcRZASdquk7oI7vimHOkCoFR7wL4g=",
+        "lastModified": 1797823907,
+        "narHash": "sha256-juR31TR9Q5DfLosDAmMmwQr67+ncNM61Os0NrJxHXjo=",
         "owner": "jesseDMoore1994",
         "repo": "jdm-defs",
-        "rev": "049aed10ee067d17f64c031f86e1e1d20c8494d8",
+        "rev": "0a8e1e3142c8da5a96102548c83c4cff1c84a61d",
         "type": "github"
       },
       "original": {
