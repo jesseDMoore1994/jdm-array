@@ -66,7 +66,7 @@ static void print_int_elem(u8* elem, sz index) {
 }
 
 static b8 test_array_ops(void) {
-  jdm_array_status_t s;
+  jdm_status_t s;
   test_ctx ctx = get_test_ctx();
 
   jdm_alloc_t* alloc = ctx.test_alloc;
@@ -88,19 +88,19 @@ static b8 test_array_ops(void) {
 
   // Add elements to the array
   s = jdm_array_add(arr, (u8*)&(int){42});
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to add element to array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_add(arr, (u8*)&(int){43});
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to add element to array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_add(arr, (u8*)&(int){44});
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to add element to array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -109,7 +109,7 @@ static b8 test_array_ops(void) {
   // verify that the elements were added correctly
   int elem = 0;
   s = jdm_array_get_at(arr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to get element from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -122,13 +122,13 @@ static b8 test_array_ops(void) {
 
   // Replace element at index 1 with 99
   s = jdm_array_replace_at(arr, (u8*)&(int){99}, 1);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to replace element in array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to get element from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -141,13 +141,13 @@ static b8 test_array_ops(void) {
 
   // Swap elements at index 0 and 2
   s = jdm_array_swap_at(arr, 0, 2);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to swap elements in array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to get element from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -158,7 +158,7 @@ static b8 test_array_ops(void) {
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 2);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to get last element from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -172,13 +172,13 @@ static b8 test_array_ops(void) {
 
   // Remove element at index 1
   s = jdm_array_remove_at(arr, 1, JDM_NULL);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to remove element from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to get element from array after removal");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -191,13 +191,13 @@ static b8 test_array_ops(void) {
 
   // remove by value
   s = jdm_array_remove(arr, (u8*)&(int){44});
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to remove element by value from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to get element from array after removal by value");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -210,13 +210,13 @@ static b8 test_array_ops(void) {
 
   // remove last element
   s = jdm_array_remove_last(arr, JDM_NULL);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to remove last element from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
+  if(s != JDM_ARRAY_ERR_INVALID_IDX) {
     JDM_LOG_ERROR(" Expected error when getting element at index 0 after removing last element");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -232,13 +232,13 @@ static b8 test_array_ops(void) {
     return JDM_FALSE;
   }
   s = jdm_array_remove_all(arr);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to remove all elements from array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
+  if(s != JDM_ARRAY_ERR_INVALID_IDX) {
     JDM_LOG_ERROR("Expected error when getting element at index 0 after removing all elements");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -258,11 +258,11 @@ static b8 test_array_peek(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
   int* elem = NULL;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // peek at index 1 (notice that peek is shallow, it passes the pointer to the element, not a copy of the element)
   s = jdm_array_peek(arr, (u8**)&elem, 1);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to peek at index 1");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -275,7 +275,7 @@ static b8 test_array_peek(void) {
 
   // peek at index out of bounds
   s = jdm_array_peek(arr, (u8**)&elem, 3);
-  if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
+  if(s != JDM_ARRAY_ERR_INVALID_IDX) {
     JDM_LOG_ERROR("Expected error when peeking at index out of bounds");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -289,11 +289,11 @@ static b8 test_array_subarray(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
   jdm_array_t* subarr = NULL;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // create a subarray from index 0 to 2 (should contain elements 1 and 2)
   s = jdm_array_subarray(arr, &subarr, 0, 2);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to create subarray");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -307,14 +307,14 @@ static b8 test_array_subarray(void) {
 
   int elem = 0;
   s = jdm_array_get_at(subarr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK || elem != 1) {
+  if(s != JDM_OK || elem != 1) {
     JDM_LOG_ERROR("Subarray element at index 0 is not 1");
     jdm_array_destroy(subarr);
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(subarr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK || elem != 2) {
+  if(s != JDM_OK || elem != 2) {
     JDM_LOG_ERROR("Subarray element at index 1 is not 2");
     jdm_array_destroy(subarr);
     destroy_test_ctx(ctx);
@@ -322,7 +322,7 @@ static b8 test_array_subarray(void) {
   }
   // should not be able to get element at index 2
   s = jdm_array_get_at(subarr, (u8*)&elem, 2);
-  if(s != JDM_ARRAY_ERR_INVALID_INDEX) {
+  if(s != JDM_ARRAY_ERR_INVALID_IDX) {
     JDM_LOG_ERROR("Expected error when getting element at index 2 of subarray");
     jdm_array_destroy(subarr);
     destroy_test_ctx(ctx);
@@ -338,10 +338,10 @@ static b8 test_array_copy(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
   jdm_array_t* copy = NULL;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   s = jdm_array_copy(arr, &copy);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to copy array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -358,14 +358,14 @@ static b8 test_array_copy(void) {
 
   for(sz i = 0; i < jdm_array_size(arr); i++) {
     s = jdm_array_get_at(copy, (u8*)&elem_copy, i);
-    if(s != JDM_ARRAY_OK) {
+    if(s != JDM_OK) {
       JDM_LOG_ERROR("Failed to get element at index %zu from copied array", i);
       jdm_array_destroy(copy);
       destroy_test_ctx(ctx);
       return JDM_FALSE;
     }
     s = jdm_array_get_at(arr, (u8*)&elem, i);
-    if(s != JDM_ARRAY_OK) {
+    if(s != JDM_OK) {
       JDM_LOG_ERROR("Failed to get element at index %zu from original array", i);
       jdm_array_destroy(copy);
       destroy_test_ctx(ctx);
@@ -387,10 +387,10 @@ static b8 test_array_copy(void) {
 static b8 test_array_reverse(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   s = jdm_array_reverse(arr);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to reverse array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -398,19 +398,19 @@ static b8 test_array_reverse(void) {
 
   int elem = 0;
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK || elem != 3) {
+  if(s != JDM_OK || elem != 3) {
     JDM_LOG_ERROR("Element at index 0 is not 3 after reverse");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK || elem != 2) {
+  if(s != JDM_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 1 is not 2 after reverse");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 2);
-  if(s != JDM_ARRAY_OK || elem != 1) {
+  if(s != JDM_OK || elem != 1) {
     JDM_LOG_ERROR("Element at index 2 is not 1 after reverse");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -423,11 +423,11 @@ static b8 test_array_reverse(void) {
 static b8 test_array_trim_capacity(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // trim capacity
   s = jdm_array_trim_capacity(arr);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to trim array capacity");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -452,11 +452,11 @@ static int compare_desc(const pointer a, const pointer b) {
 static b8 test_array_sort(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // sort the array in descending order
   s = jdm_array_sort(arr, compare_desc);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to sort array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -465,19 +465,19 @@ static b8 test_array_sort(void) {
   int elem = 0;
 
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK || elem != 3) {
+  if(s != JDM_OK || elem != 3) {
     JDM_LOG_ERROR("Element at index 0 is not 3 after sort");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK || elem != 2) {
+  if(s != JDM_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 1 is not 2 after sort");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 2);
-  if(s != JDM_ARRAY_OK || elem != 1) {
+  if(s != JDM_OK || elem != 1) {
     JDM_LOG_ERROR("Element at index 2 is not 1 after sort");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -495,11 +495,11 @@ static void test_array_map_func(u8* elem) {
 static b8 test_array_map(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // map the array to double each element
   s = jdm_array_map(arr, test_array_map_func);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to map array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -508,19 +508,19 @@ static b8 test_array_map(void) {
   int elem = 0;
 
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK || elem != 2) {
+  if(s != JDM_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 0 is not 2 after map");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 1);
-  if(s != JDM_ARRAY_OK || elem != 4) {
+  if(s != JDM_OK || elem != 4) {
     JDM_LOG_ERROR("Element at index 1 is not 4 after map");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
   s = jdm_array_get_at(arr, (u8*)&elem, 2);
-  if(s != JDM_ARRAY_OK || elem != 6) {
+  if(s != JDM_OK || elem != 6) {
     JDM_LOG_ERROR("Element at index 2 is not 6 after map");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -539,11 +539,11 @@ static void test_array_reduce_func(u8* elem, pointer accumulator) {
 static b8 test_array_reduce(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   int sum = 0;
   s = jdm_array_reduce(arr, test_array_reduce_func, (u8*)&sum);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to reduce array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -567,11 +567,11 @@ static b8 test_array_is_even_predicate(const pointer elem) {
 static b8 test_array_filter_mutable(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // filter the array to keep only even numbers
   s = jdm_array_filter_mutable(arr, test_array_is_even_predicate);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to filter array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -586,7 +586,7 @@ static b8 test_array_filter_mutable(void) {
   int elem = 0;
 
   s = jdm_array_get_at(arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK || elem != 2) {
+  if(s != JDM_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 0 is not 2 after filter");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -600,11 +600,11 @@ static b8 test_array_filter(void) {
   test_ctx ctx = get_populated_test_ctx();
   jdm_array_t* arr = ctx.test_arr;
   jdm_array_t* filtered_arr = NULL;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   // filter the array to keep only even numbers
   s = jdm_array_filter(arr, &filtered_arr, test_array_is_even_predicate);
-  if(s != JDM_ARRAY_OK) {
+  if(s != JDM_OK) {
     JDM_LOG_ERROR("Failed to filter array");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -620,7 +620,7 @@ static b8 test_array_filter(void) {
   int elem = 0;
 
   s = jdm_array_get_at(filtered_arr, (u8*)&elem, 0);
-  if(s != JDM_ARRAY_OK || elem != 2) {
+  if(s != JDM_OK || elem != 2) {
     JDM_LOG_ERROR("Element at index 0 in filtered array is not 2 after filter");
     jdm_array_destroy(filtered_arr);
     destroy_test_ctx(ctx);
@@ -640,7 +640,7 @@ static b8 test_array_iterator(void) {
   sz index = 0;
 
   // test that the iterator iterates over all elements in order
-  while(jdm_array_iterator_next(&it, &elem) == JDM_ARRAY_OK) {
+  while(jdm_array_iterator_next(&it, &elem) == JDM_OK) {
     int* int_elem = (int*)elem;
     if(*int_elem != (int)(index + 1)) {
       JDM_LOG_ERROR("Iterator element at index %zu is not %d", index, (int)(index + 1));
@@ -657,14 +657,14 @@ static b8 test_array_iterator(void) {
   }
 
   // Test that after reset, we can iterate again
-  if(jdm_array_iterator_reset(&it) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_reset(&it) != JDM_OK) {
     JDM_LOG_ERROR("Failed to reset iterator");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   index = 0;
-  while(jdm_array_iterator_next(&it, &elem) == JDM_ARRAY_OK) {
+  while(jdm_array_iterator_next(&it, &elem) == JDM_OK) {
     int* int_elem = (int*)elem;
     if(*int_elem != (int)(index + 1)) {
       JDM_LOG_ERROR("Iterator element at index %zu after reset is not %d", index, (int)(index + 1));
@@ -675,17 +675,17 @@ static b8 test_array_iterator(void) {
   }
 
   // Test that removing an element via iterator works
-  if(jdm_array_iterator_reset(&it) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_reset(&it) != JDM_OK) {
     JDM_LOG_ERROR("Failed to reset iterator for removal test");
   }
 
-  if(jdm_array_iterator_next(&it, &elem) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_next(&it, &elem) != JDM_OK) {
     JDM_LOG_ERROR("Failed to get first element for removal test");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  if(jdm_array_iterator_remove(&it, JDM_NULL) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_remove(&it, JDM_NULL) != JDM_OK) {
     JDM_LOG_ERROR("Failed to remove first element via iterator");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -698,33 +698,33 @@ static b8 test_array_iterator(void) {
   }
 
   // Test that you can replace an element via iterator
-  if(jdm_array_iterator_reset(&it) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_reset(&it) != JDM_OK) {
     JDM_LOG_ERROR("Failed to reset iterator for replacement test");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  if(jdm_array_iterator_next(&it, &elem) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_next(&it, &elem) != JDM_OK) {
     JDM_LOG_ERROR("Failed to get first element for replacement test");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
-  if(jdm_array_iterator_replace(&it, (u8*)&(int){99}) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_replace(&it, (u8*)&(int){99}) != JDM_OK) {
     JDM_LOG_ERROR("Failed to replace first element via iterator");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   int* int_elem = NULL;
-  if(jdm_array_peek(arr, (u8**)&int_elem, 0) != JDM_ARRAY_OK || *int_elem != 99) {
+  if(jdm_array_peek(arr, (u8**)&int_elem, 0) != JDM_OK || *int_elem != 99) {
     JDM_LOG_ERROR("First element is not 99 after replacement via iterator");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
   }
 
   // Test that you can add an element via iterator
-  if(jdm_array_iterator_add(&it, (u8*)&(int){100}) != JDM_ARRAY_OK) {
+  if(jdm_array_iterator_add(&it, (u8*)&(int){100}) != JDM_OK) {
     JDM_LOG_ERROR("Failed to add element via iterator");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -736,7 +736,7 @@ static b8 test_array_iterator(void) {
     return JDM_FALSE;
   }
 
-  if(jdm_array_peek(arr, (u8**)&int_elem, 1) != JDM_ARRAY_OK || *int_elem != 100) {
+  if(jdm_array_peek(arr, (u8**)&int_elem, 1) != JDM_OK || *int_elem != 100) {
     JDM_LOG_ERROR("Element at index 1 is not 100 after adding via iterator");
     destroy_test_ctx(ctx);
     return JDM_FALSE;
@@ -757,7 +757,7 @@ static b8 test_array_zip_iterator(void) {
   u8* elem2 = NULL;
   sz index = 0;
 
-  while(jdm_array_zip_iterator_next(&zip_it, &elem1, &elem2) == JDM_ARRAY_OK) {
+  while(jdm_array_zip_iterator_next(&zip_it, &elem1, &elem2) == JDM_OK) {
     int* int_elem1 = (int*)elem1;
     int* int_elem2 = (int*)elem2;
     if(*int_elem1 != (int)(index + 1) || *int_elem2 != (int)(index + 1)) {
@@ -785,7 +785,7 @@ static b8 test_array_pointer(void) {
   test_ctx ctx = get_test_ctx_with_ptr();
   jdm_array_t* arr = ctx.test_arr;
   int* elem = NULL;
-  jdm_array_status_t s;
+  jdm_status_t s;
 
   char* str1 = jdm_calloc(ctx.test_alloc, 14, sizeof(char));
   strcpy(str1, "test121111111");
